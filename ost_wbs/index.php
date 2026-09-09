@@ -16,8 +16,8 @@ header('Content-Type: application/json; charset: ut-8');
 require_once 'config.php';
 
 // Autoload class files
-spl_autoload_register( function ( $class ) {
-    require_once 'classes/class.' . lcfirst($class) . '.php';
+spl_autoload_register(function ($class) {
+    require_once 'classes/class.' . strtolower($class) . '.php';
 });
 
 // Main Class
