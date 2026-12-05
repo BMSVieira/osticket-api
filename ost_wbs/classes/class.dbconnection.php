@@ -1,19 +1,13 @@
 <?php
 
-# DB Connection
-class DBConnection{
-    function getDBConnect(){
-        
-        $mysqli = new mysqli(DBHOST,DBUSER,DBPASS,DBNAME) or die("Couldn't connect");
-       
-        if ($mysqli->connect_errno)
-        { 
-            echo "ERROR: Cannot connect web service to database";
-            echo "<p>MySQL error no {$mysqli->connect_errno} : {$mysqli->connect_error}</p>"; 
-            exit();
-        } 
-         return $mysqli;
+class DBConnection
+{
+    public function getDBConnect()
+    {
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        $mysqli = new mysqli(DBHOST, DBUSER, DBPASS, DBNAME);
+        $mysqli->set_charset('utf8mb4');
+
+        return $mysqli;
     }
 }
-
-?>

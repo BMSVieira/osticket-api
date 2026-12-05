@@ -44,7 +44,7 @@ class Department
                     array_push($result,
                         array(
                             'department_id'=>$printDepartment->id,
-                            'name'=>utf8_encode($printDepartment->name),
+                            'name'=>$printDepartment->name,
                             'created'=>$printDepartment->created
                       ));   
 
@@ -89,7 +89,7 @@ class Department
                     array_push($result,
                         array(
                             'department_id'=>$printDepartment->id,
-                            'name'=>utf8_encode($printDepartment->name),
+                            'name'=>$printDepartment->name,
                             'created'=>$printDepartment->created
                       ));     
             }
@@ -129,7 +129,7 @@ class Department
                 $paramOrder = "";
                 $valuesOrder = "";
 
-                foreach ($parameters["parameters"] as $key => $value) { 
+                foreach (Helper::escapeParameters($parameters["parameters"]) as $key => $value) {
 
                     // Parameters order
                     $paramOrder = $paramOrder.",".$key; 
@@ -158,7 +158,10 @@ class Department
             $mysqli = $Dbobj->getDBConnect();
 
             // Check if already exists
-            $checkExists = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."department WHERE ".TABLE_PREFIX."department.".$field." = '".$value."'");
+            $stmt = $mysqli->prepare("SELECT * FROM ".TABLE_PREFIX."department WHERE ".$field." = ?");
+            $stmt->bind_param("s", $value);
+            $stmt->execute();
+            $checkExists = $stmt->get_result();
             $numRows = $checkExists->num_rows;
 
             return $numRows;

@@ -1,6 +1,16 @@
 <?php
 class Helper 
 {
+    static function unsignedInteger($value)
+    {
+        if ((!is_int($value) && !is_string($value)) ||
+            !preg_match('/\A[0-9]+\z/', (string) $value)) {
+            throw new InvalidArgumentException('Expected a non-negative integer.');
+        }
+
+        return (string) $value;
+    }
+
     // Check Tickets Status
     static function checkTicketStatus($ticketstatus)
     {
@@ -63,38 +73,27 @@ class Helper
         $logtype = "Debug";
         $title = "OSTicket API: ".$classe." - ".$method;
         $log = $return;
-        $ipaddress = $_SERVER['SERVER_ADDR'];
+        $ipaddress = $_SERVER['SERVER_ADDR'] ?? '';
         $created = date("Y-m-d H:i:s");    
         $updated = date("Y-m-d H:i:s");    
 
         $stmt->execute();
     }
 
-    // Get last ID
-    static function get_last_id($table, $field)
-    {
-        // Connect Database
-        $Dbobj = new DBConnection(); 
-        $mysqli = $Dbobj->getDBConnect();
-
-        // Get last inserted ID
-        $getLastId = $mysqli->query("SELECT ".$field." FROM ".TABLE_PREFIX."".$table." ORDER BY ".$field." DESC LIMIT 1");
-        $printLastId = $getLastId->fetch_object();
-
-        return $printLastId->$field;
-    }  
-
     // Escape parameters
     static function escapeParameters($parameters)
     {
+        if (!$parameters) {
+            return $parameters;
+        }
+
         // Connect Database
         $Dbobj = new DBConnection(); 
         $mysqli = $Dbobj->getDBConnect();
 
-        if($parameters)
-            foreach($parameters as $key=>$value) {
-                $parameters[$key] = mysqli_real_escape_string($mysqli, $parameters[$key]); 
-            }
+        foreach ($parameters as $key => $value) {
+            $parameters[$key] = $mysqli->real_escape_string((string) $value);
+        }
 
         return $parameters;
     }
@@ -107,11 +106,12 @@ class Helper
         $errors = array();
 
         // Check if parameters is an array
-        if(gettype($parameters["parameters"]) == 'array'){
+        if(is_array($parameters["parameters"] ?? null)){
 
             // Check for empty fields
             foreach ($expectedParameters as $key => $value) {
-                if(empty($parameters["parameters"][$value])) {
+                if (!isset($parameters["parameters"][$value]) ||
+                    $parameters["parameters"][$value] === '') {
                     array_push($errors,"Empty or Incorrect fields were given.");
                 }
             }

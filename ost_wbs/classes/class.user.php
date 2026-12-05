@@ -41,7 +41,7 @@ class User
                     array_push($result,
                         array(
                             'user_id'=>$PrintUsers->id,
-                            'name'=>utf8_encode($PrintUsers->name),
+                            'name'=>$PrintUsers->name,
                             'created'=>$PrintUsers->created
                       ));   
 
@@ -109,7 +109,7 @@ class User
                     array_push($result,
                         array(
                             'user_id'=>$PrintUsers->id,
-                            'name'=>utf8_encode($PrintUsers->name),
+                            'name'=>$PrintUsers->name,
                             'created'=>$PrintUsers->created
                       ));     
             }
@@ -142,12 +142,16 @@ class User
             // Check if all paremeters are correct
             Helper::checkRequest($parameters, $expectedParameters);
 
+                $email = $parameters["parameters"]["email"];
                 // Escape parameters
                 $parameters['parameters'] = Helper::escapeParameters($parameters["parameters"]);
 
                 // Prepare query
-                if($this->checkExists('address', $parameters["parameters"]['email'], "user_email") > 0) { throw new Exception("This email is already being used by a user."); }
+                if($this->checkExists('address', $email, "user_email") > 0) { throw new Exception("This email is already being used by a user."); }
 
+            $mysqli = (new DBConnection())->getDBConnect();
+            $mysqli->begin_transaction();
+            try {
                 // table - 'user'
                 $user = 'insert into '.TABLE_PREFIX.'user (';
                 $user .= 'org_id,';
@@ -156,18 +160,18 @@ class User
                 $user .= 'name,';
                 $user .= 'created,';
                 $user .= 'updated) VALUES ('; 
-                $user .= ''.$parameters["parameters"]["org_id"].',';
-                $user .= ''.$parameters["parameters"]["default_email_id"].',';
-                $user .= ''.$parameters["parameters"]["status"].',';
+                $user .= ''.Helper::unsignedInteger($parameters["parameters"]["org_id"]).',';
+                $user .= ''.Helper::unsignedInteger($parameters["parameters"]["default_email_id"]).',';
+                $user .= ''.Helper::unsignedInteger($parameters["parameters"]["status"]).',';
                 $user .= '"'.$parameters["parameters"]["name"].'",';                
                 $user .= 'now(),';    
                 $user .= 'now())';    
 
                 // Send query to be executed
-                $this->execQuery($user); 
+                $mysqli->query($user);
 
                 // Get inserted user ID
-                $last_user_id = Helper::get_last_id("user", "id");
+                $last_user_id = $mysqli->insert_id;
               
                 // table - 'user__cdata'
                 $user__cdata = 'insert into '.TABLE_PREFIX.'user__cdata (';
@@ -178,10 +182,10 @@ class User
                 $user__cdata .= ''.$last_user_id.',';
                 $user__cdata .= '"'.$parameters["parameters"]["email"].'",';
                 $user__cdata .= '"'.$parameters["parameters"]["name"].'",';
-                $user__cdata .= ''.$parameters["parameters"]["phone"].')';    
+                $user__cdata .= '"'.$parameters["parameters"]["phone"].'")';
 
                 // Send query to be executed
-                $this->execQuery($user__cdata); 
+                $mysqli->query($user__cdata);
 
                 // table - 'user_email'
                 $user_email = 'insert into '.TABLE_PREFIX.'user_email (';
@@ -191,7 +195,13 @@ class User
                 $user_email .= '"'.$parameters["parameters"]["email"].'")';    
 
                 // Send query to be executed
-                $this->execQuery($user_email);    
+                $mysqli->query($user_email);
+                if ((int) $parameters["parameters"]["default_email_id"] === 0) {
+                    $email_id = $mysqli->insert_id;
+                    $stmt = $mysqli->prepare('UPDATE ' . TABLE_PREFIX . 'user SET default_email_id = ? WHERE id = ?');
+                    $stmt->bind_param('ss', $email_id, $last_user_id);
+                    $stmt->execute();
+                }
 
                 // table - 'ost_user_account'
                 $user_account = 'insert into '.TABLE_PREFIX.'user_account (';
@@ -207,7 +217,13 @@ class User
                 $user_account .= 'now())';      
 
                 // Send query to be executed
-                return $this->execQuery($user_account);  
+                $mysqli->query($user_account);
+                $mysqli->commit();
+                return $last_user_id;
+            } catch (Throwable $e) {
+                $mysqli->rollback();
+                throw $e;
+            }
 
         }
 
@@ -227,26 +243,4 @@ class User
 
             return $numRows;
         }
-
-
-        private function execQuery($string)
-        {
-            // Connect Database
-            $Dbobj = new DBConnection(); 
-            $mysqli = $Dbobj->getDBConnect();
-
-            // Run query
-            $insertRecord = $mysqli->query($string);
-
-            if($insertRecord){
-
-                // Get inserted user ID
-                $last_user_id = Helper::get_last_id("user", "id");
-                return $last_user_id;
-                
-            } else {
-                throw new Exception("Something went wrong.");    
-            }
-        }        
 }
-?>

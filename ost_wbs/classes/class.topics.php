@@ -33,7 +33,7 @@ class Topics
                         'parent'=>$PrintTopics->topic_pid,
                         'ispublic'=>$PrintTopics->ispublic,
                         'sort'=>$PrintTopics->sort,
-                        'topic'=>utf8_encode($PrintTopics->topic),
+                        'topic'=>$PrintTopics->topic,
                         'notes'=>$PrintTopics->notes,
                         'created'=>$PrintTopics->created,
                         'updated'=>$PrintTopics->updated
@@ -67,14 +67,14 @@ class Topics
             // Sorte by Date
             case "id":
 
-                $tID = $parameters["parameters"]["id"];
+                $tID = Helper::unsignedInteger($parameters["parameters"]["id"] ?? null);
                 // Query
                 $getTopics = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."help_topic WHERE ispublic = 1 AND topic_id = " . $tID . " LIMIT 1");
 
             break;
             case "name":
 
-                $tName = Helper::remove_accents($parameters["parameters"]["name"]);
+                $tName = Helper::escapeParameters(["name" => Helper::remove_accents($parameters["parameters"]["name"] ?? "")])["name"];
                 // Query
                 $getTopics = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."help_topic WHERE ispublic = 1 AND topic LIKE '%" . $tName . "%' LIMIT 1");
 
@@ -98,7 +98,7 @@ class Topics
                         'parent'=>$PrintTopics->topic_pid,
                         'ispublic'=>$PrintTopics->ispublic,
                         'sort'=>$PrintTopics->sort,
-                        'topic'=>utf8_encode($PrintTopics->topic),
+                        'topic'=>$PrintTopics->topic,
                         'notes'=>$PrintTopics->notes,
                         'created'=>$PrintTopics->created,
                         'updated'=>$PrintTopics->updated

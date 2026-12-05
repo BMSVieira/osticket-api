@@ -21,7 +21,7 @@ class Tasks
                     // Get Start&End Date
                     $startDate = $parameters['parameters']['start_date'];
                     $endDate = $parameters['parameters']['end_date'];
-                    $ticketId = $parameters['parameters']['ticket_id'];
+                    $ticketId = Helper::unsignedInteger($parameters['parameters']['ticket_id'] ?? null);
 
                     // Query
                     $getTask = $mysqli->query("select 
@@ -51,7 +51,7 @@ class Tasks
                 case "byTicket":
 
                     // Get TicketID
-                    $ticketId = $parameters['parameters']['ticket_id'];
+                    $ticketId = Helper::unsignedInteger($parameters['parameters']['ticket_id'] ?? null);
 
                     // Query
                     $getTask = $mysqli->query("select 
@@ -91,8 +91,8 @@ class Tasks
                     array_push($result,
                         array(
                             'task_id'=>$printTask->id,
-                            'title'=>utf8_encode($printTask->title),
-                            'description'=>utf8_encode($printTask->body),
+                            'title'=>$printTask->title,
+                            'description'=>$printTask->body,
                             'created'=>$printTask->created
                       ));   
 
@@ -122,7 +122,7 @@ class Tasks
             // Connect Database
             $Dbobj = new DBConnection(); 
             $mysqli = $Dbobj->getDBConnect();
-            $taskID = $parameters["parameters"]["id"];
+            $taskID = Helper::unsignedInteger($parameters["parameters"]["id"] ?? null);
 
             // set query
             $getTask = $mysqli->query("select 
@@ -156,8 +156,8 @@ class Tasks
                     array_push($result,
                         array(
                             'task_id'=>$printTask->id,
-                            'title'=>utf8_encode($printTask->title),
-                            'description'=>utf8_encode($printTask->body),
+                            'title'=>$printTask->title,
+                            'description'=>$printTask->body,
                             'created'=>$printTask->created
                       ));     
             }

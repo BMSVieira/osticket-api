@@ -32,7 +32,7 @@ class Faq
                         'id'=>$PrintCategories->category_id,
                         'parent'=>$PrintCategories->category_pid,
                         'ispublic'=>$PrintCategories->ispublic,
-                        'name'=>utf8_encode($PrintCategories->name),
+                        'name'=>$PrintCategories->name,
                         'description'=>$PrintCategories->description,
                         'notes'=>$PrintCategories->notes,
                         'created'=>$PrintCategories->created,
@@ -92,7 +92,7 @@ class Faq
         // Connect Database
         $Dbobj = new DBConnection(); 
         $mysqli = $Dbobj->getDBConnect();
-        $cID = $parameters["parameters"]["id"];
+        $cID = Helper::unsignedInteger($parameters["parameters"]["id"] ?? null);
 
         // Query
         $getFaq = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."faq WHERE category_id = " . $cID . " AND ispublished = 1");
@@ -109,7 +109,7 @@ class Faq
                         'id'=>$PrintFaq->faq_id,
                         'category'=>$PrintFaq->category_id,
                         'ispublished'=>$PrintFaq->ispublished,
-                        'question'=>utf8_encode($PrintFaq->question),
+                        'question'=>$PrintFaq->question,
                         'answer'=>$PrintFaq->answer,
                         'keywords'=>$PrintFaq->keywords,
                         'notes'=>$PrintFaq->notes,

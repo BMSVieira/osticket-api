@@ -43,8 +43,8 @@ class Sla
                             'sla_id'=>$printSla->id,
                             'flags'=>$printSla->flags,
                             'grace_period'=>$printSla->grace_period,
-                            'name'=>utf8_encode($printSla->name),
-                            'notes'=>utf8_encode($printSla->notes),
+                            'name'=>$printSla->name,
+                            'notes'=>$printSla->notes,
                             'created'=>$printSla->created
                       ));   
             }
@@ -86,8 +86,8 @@ class Sla
                             'sla_id'=>$printSla->id,
                             'flags'=>$printSla->flags,
                             'grace_period'=>$printSla->grace_period,
-                            'name'=>utf8_encode($printSla->name),
-                            'notes'=>utf8_encode($printSla->notes),
+                            'name'=>$printSla->name,
+                            'notes'=>$printSla->notes,
                             'created'=>$printSla->created
                       ));     
             }
@@ -128,7 +128,7 @@ class Sla
                 $paramOrder = "";
                 $valuesOrder = "";
 
-                foreach ($parameters["parameters"] as $key => $value) { 
+                foreach (Helper::escapeParameters($parameters["parameters"]) as $key => $value) {
 
                     // Parameters order
                     $paramOrder = $paramOrder.",".$key; 
@@ -166,30 +166,12 @@ class Sla
             // Check if all paremeters are correct
             Helper::checkRequest($parameters, $expectedParameters);
 
-                // Prepare query
-                $paramOrder = "";
-                $valuesOrder = "";
+            $id = Helper::unsignedInteger($parameters['parameters']['id']);
+            if (!$this->checkExists('id', $id, 'sla')) {
+                throw new Exception('Item does not exist.');
+            }
 
-                if($this->checkExists('id', $parameters["parameters"]['id'], "sla") == 0) { throw new Exception("Item does not exist."); }
-
-                foreach ($parameters["parameters"] as $key => $value) { 
-
-                    // Parameters order
-                    $paramOrder = $paramOrder.",".$key; 
-                    // Values order
-                    if(is_numeric($value)) { $valuesOrder = $valuesOrder.",".$value."";  } else { $valuesOrder = $valuesOrder.",'".$value."'";}
-                }
-
-                // Remove first comma
-                $paramOrder = substr($paramOrder, 1);
-                $valuesOrder = substr($valuesOrder, 1);
-
-                // final Query
-                $addQuery = "DELETE FROM ".TABLE_PREFIX."sla ";
-                $addQuery .= "WHERE id= ".$valuesOrder;
-
-                // Send query to be executed
-                return $this->execQuery($addQuery);
+            return $this->execQuery('DELETE FROM ' . TABLE_PREFIX . 'sla WHERE id = ' . $id);
 
         }
 

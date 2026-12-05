@@ -20,9 +20,9 @@ class Ticket
                     'lock_id'=>$result->lock_id,
                     'flags'=>$result->flags,
                     'sort'=>$result->sort,
-                    'subject'=>utf8_encode($result->subject),
-                    'title'=>utf8_encode($result->title),
-                    'body'=>utf8_encode($result->body),
+                    'subject'=>$result->subject,
+                    'title'=>$result->title,
+                    'body'=>$result->body,
                     'ip_address'=>$result->ip_address,
                     'source'=>$result->source,
                     'source_extra'=>$result->source_extra,
@@ -61,7 +61,7 @@ class Ticket
                     $endDate = $parameters['parameters']['end_date'];
 
                     // Query
-                    $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id WHERE ".TABLE_PREFIX."ticket.created >= '$startDate' and ".TABLE_PREFIX."ticket.created <= '$endDate'");
+                    $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id AND ".TABLE_PREFIX."thread.object_type = 'T' INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id AND ".TABLE_PREFIX."thread_entry.type IN ('M', 'R') WHERE ".TABLE_PREFIX."ticket.created >= '$startDate' and ".TABLE_PREFIX."ticket.created <= '$endDate'");
 
                 break;
                 // Sorte by Last Update Date
@@ -72,7 +72,7 @@ class Ticket
                     $endDate = $parameters['parameters']['end_date'];
 
                     // Query
-                    $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id WHERE ".TABLE_PREFIX."ticket.lastupdate >= '$startDate' and ".TABLE_PREFIX."ticket.lastupdate <= '$endDate'");
+                    $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id AND ".TABLE_PREFIX."thread.object_type = 'T' INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id AND ".TABLE_PREFIX."thread_entry.type IN ('M', 'R') WHERE ".TABLE_PREFIX."ticket.lastupdate >= '$startDate' and ".TABLE_PREFIX."ticket.lastupdate <= '$endDate'");
 
                 break;
                 // Sorte by Status
@@ -85,10 +85,10 @@ class Ticket
                     // 0 value does not exist, so it is equal to "all records"
                     switch ($tStatus) {
                         case 0:
-                            $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id");
+                            $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id AND ".TABLE_PREFIX."thread.object_type = 'T' INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id AND ".TABLE_PREFIX."thread_entry.type IN ('M', 'R')");
                         break;
                         default:
-                            $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id WHERE ".TABLE_PREFIX."ticket.status_id = '$tStatus'");
+                            $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id AND ".TABLE_PREFIX."thread.object_type = 'T' INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id AND ".TABLE_PREFIX."thread_entry.type IN ('M', 'R') WHERE ".TABLE_PREFIX."ticket.status_id = '$tStatus'");
                         break;
                     }
 
@@ -105,7 +105,7 @@ class Ticket
                     Helper::checkTicketStatus($tStatus);
 
                     // Query
-                    $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id WHERE ".TABLE_PREFIX."ticket.created >= '$startDate' and ".TABLE_PREFIX."ticket.created <= '$endDate' AND ".TABLE_PREFIX."ticket.status_id = '$tStatus'");
+                    $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id AND ".TABLE_PREFIX."thread.object_type = 'T' INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id AND ".TABLE_PREFIX."thread_entry.type IN ('M', 'R') WHERE ".TABLE_PREFIX."ticket.created >= '$startDate' and ".TABLE_PREFIX."ticket.created <= '$endDate' AND ".TABLE_PREFIX."ticket.status_id = '$tStatus'");
 
                 break;
                 default:
@@ -170,7 +170,7 @@ class Ticket
             $mysqli = $Dbobj->getDBConnect();
             $tID = $parameters["parameters"]['id'];
 
-            $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id WHERE ".TABLE_PREFIX."ticket.ticket_id = '$tID' OR ".TABLE_PREFIX."ticket.number = '$tID'");
+            $getTickets = $mysqli->query("SELECT * FROM ".TABLE_PREFIX."ticket INNER JOIN ".TABLE_PREFIX."ticket__cdata ON ".TABLE_PREFIX."ticket.ticket_id = ".TABLE_PREFIX."ticket__cdata.ticket_id INNER JOIN ".TABLE_PREFIX."thread ON ".TABLE_PREFIX."thread.object_id = ".TABLE_PREFIX."ticket.ticket_id AND ".TABLE_PREFIX."thread.object_type = 'T' INNER JOIN ".TABLE_PREFIX."thread_entry ON ".TABLE_PREFIX."thread.id = ".TABLE_PREFIX."thread_entry.thread_id AND ".TABLE_PREFIX."thread_entry.type IN ('M', 'R') WHERE ".TABLE_PREFIX."ticket.ticket_id = '$tID' OR ".TABLE_PREFIX."ticket.number = '$tID'");
 
             // Array that stores all results
             $result = array();
@@ -209,11 +209,10 @@ class Ticket
             // Check if all paremeters are correct
             Helper::checkRequest($parameters, $expectedParameters);
 
-                // Prepare query
-
-                $last_ticket_id = Helper::get_last_id("ticket", "ticket_id");
-                $ticket_number = $last_ticket_id+1;
-                $ticker_number = "API".$ticket_number;
+            $mysqli = (new DBConnection())->getDBConnect();
+            $mysqli->begin_transaction();
+            try {
+                $temporaryNumber = 'API' . bin2hex(random_bytes(6));
 
                 // table - 'ticket'
                 $ticket = 'insert into '.TABLE_PREFIX.'ticket (';
@@ -229,12 +228,12 @@ class Ticket
                 $ticket .= 'lastupdate,';
                 $ticket .= 'created,';
                 $ticket .= 'updated) VALUES ('; 
-                $ticket .= '"'.$ticker_number.'",';   
-                $ticket .= ''.$parameters["parameters"]["user_id"].',';
-                $ticket .= ''.$parameters["parameters"]["status_id"].',';
-                $ticket .= ''.$parameters["parameters"]["dept_id"].',';
-                $ticket .= ''.$parameters["parameters"]["sla_id"].',';
-                $ticket .= ''.$parameters["parameters"]["topic_id"].',';
+                $ticket .= '"'.$temporaryNumber.'",';
+                $ticket .= ''.Helper::unsignedInteger($parameters["parameters"]["user_id"]).',';
+                $ticket .= ''.Helper::unsignedInteger($parameters["parameters"]["status_id"]).',';
+                $ticket .= ''.Helper::unsignedInteger($parameters["parameters"]["dept_id"]).',';
+                $ticket .= ''.Helper::unsignedInteger($parameters["parameters"]["sla_id"]).',';
+                $ticket .= ''.Helper::unsignedInteger($parameters["parameters"]["topic_id"]).',';
                 $ticket .= '"API",';
                 $ticket .= '0,';
                 $ticket .= '0,';   
@@ -242,11 +241,12 @@ class Ticket
                 $ticket .= 'now(),';    
                 $ticket .= 'now())';    
 
-                // Send query to be executed
-                $this->execQuery($ticket); 
-
-                // Get inserted ticket ID
-                $last_ticket_id = Helper::get_last_id("ticket", "ticket_id");
+                $mysqli->query($ticket);
+                $last_ticket_id = $mysqli->insert_id;
+                $number = 'API' . $last_ticket_id;
+                $stmt = $mysqli->prepare('UPDATE ' . TABLE_PREFIX . 'ticket SET number = ? WHERE ticket_id = ?');
+                $stmt->bind_param('ss', $number, $last_ticket_id);
+                $stmt->execute();
 
                 // table - 'ticket__cdata'
                 $ticket__cdata = 'insert into '.TABLE_PREFIX.'ticket__cdata (';
@@ -254,11 +254,11 @@ class Ticket
                 $ticket__cdata .= 'subject,';
                 $ticket__cdata .= 'priority) VALUES (';    
                 $ticket__cdata .= ''.$last_ticket_id.',';
-                $ticket__cdata .= '"'.utf8_decode($parameters["parameters"]["subject"]).'",';
-                $ticket__cdata .= ''.$parameters["parameters"]["priority_id"].')';
+                $ticket__cdata .= '"'.$parameters["parameters"]["subject"].'",';
+                $ticket__cdata .= ''.Helper::unsignedInteger($parameters["parameters"]["priority_id"]).')';
 
                 // Send query to be executed
-                $this->execQuery($ticket__cdata); 
+                $mysqli->query($ticket__cdata);
 
                 // table - 'thread'
                 $thread = 'insert into '.TABLE_PREFIX.'thread (';
@@ -269,11 +269,8 @@ class Ticket
                 $thread .= '"T",';
                 $thread .= 'now())';    
 
-                // Send query to be executed
-                $this->execQuery($thread); 
-
-                // Get inserted thread ID
-                $last_thread_id = Helper::get_last_id("thread", "id");
+                $mysqli->query($thread);
+                $last_thread_id = $mysqli->insert_id;
 
                 // table - 'thread_entry'
                 $thread_entry = 'insert into '.TABLE_PREFIX.'thread_entry (';
@@ -296,18 +293,24 @@ class Ticket
                 $thread_entry .= '0,';
                 $thread_entry .= ''.$last_thread_id.',';
                 $thread_entry .= '0,';
-                $thread_entry .= ''.$parameters["parameters"]["user_id"].',';
+                $thread_entry .= ''.Helper::unsignedInteger($parameters["parameters"]["user_id"]).',';
                 $thread_entry .= '"M",';
                 $thread_entry .= '"osTicket Support",';
                 $thread_entry .= '65,';
                 $thread_entry .= '"API",';
-                $thread_entry .= '"'.utf8_decode($parameters["parameters"]["title"]).'",';
-                $thread_entry .= '"<p>'.utf8_decode($parameters["parameters"]["subject"]).'</p>",';
+                $thread_entry .= '"'.$parameters["parameters"]["title"].'",';
+                $thread_entry .= '"<p>'.$parameters["parameters"]["subject"].'</p>",';
                 $thread_entry .= 'now(),';    
                 $thread_entry .= 'now())';
 
                 // Send query to be executed
-                return $this->execQuery($thread_entry);   
+                $mysqli->query($thread_entry);
+                $mysqli->commit();
+                return $last_ticket_id;
+            } catch (Throwable $e) {
+                $mysqli->rollback();
+                throw $e;
+            }
         }
 
         public function reply($parameters)
@@ -340,13 +343,14 @@ class Ticket
                 // Prepare query
 
                 // Get thread ID from Ticket ID
-                $stmt = $mysqli->prepare("SELECT * FROM ".TABLE_PREFIX."thread WHERE object_id = ?");
+                $stmt = $mysqli->prepare("SELECT * FROM ".TABLE_PREFIX."thread WHERE object_id = ? AND object_type = 'T'");
                 $stmt->bind_param('s', $parameters["parameters"]['ticket_id']);
                 $stmt->execute();
 
                 $result = $stmt->get_result();
                 $row = $result->fetch_object();
 
+                if (!$row) { throw new Exception("Ticket thread does not exist."); }
                 $thread_id = $row->id;
 
                     // Add rows with thread ID
@@ -359,8 +363,8 @@ class Ticket
                     $thread .= 'created,';
                     $thread .= 'updated) VALUES (';       
                     $thread .= ''.$thread_id.',';
-                    $thread .= ''.$parameters["parameters"]["staff_id"].',';
-                    $thread .= '"<p>'.utf8_decode($parameters["parameters"]["body"]).'</p>",';
+                    $thread .= ''.Helper::unsignedInteger($parameters["parameters"]["staff_id"]).',';
+                    $thread .= '"<p>'.$parameters["parameters"]["body"].'</p>",';
                     $thread .= '"API",';  
                     $thread .= '"R",';                                       
                     $thread .= 'now(),';    
@@ -376,15 +380,12 @@ class Ticket
                     $threadUpdate .= 'id = '.$thread_id.'';
 
                 // Send query to be executed
-                return $this->execQuery($threadUpdate);;     
+                $this->execQuery($threadUpdate);
+                return (int) $parameters["parameters"]["ticket_id"];
         }
 
         public function close($parameters)
         {
-
-                    // Escape Parameters
-                    $parameters['parameters'] = Helper::escapeParameters($parameters["parameters"]);
-
                     // Check Permission
                     Helper::checkPermission();
 
@@ -397,6 +398,11 @@ class Ticket
 
                     // Check if all paremeters are correct
                     Helper::checkRequest($parameters, $expectedParameters);
+
+                    foreach (['ticket_id', 'staff_id', 'status_id', 'team_id', 'dept_id', 'topic_id'] as $field) {
+                        Helper::unsignedInteger($parameters['parameters'][$field]);
+                    }
+                    $escaped = Helper::escapeParameters($parameters['parameters']);
 
                     // Connect Database
                     $Dbobj = new DBConnection(); 
@@ -411,19 +417,20 @@ class Ticket
                     self::reply($sendParam);
 
                     // Get thread ID from Ticket ID
-                    $stmt = $mysqli->prepare("SELECT * FROM ".TABLE_PREFIX."thread WHERE object_id = ?");
+                    $stmt = $mysqli->prepare("SELECT * FROM ".TABLE_PREFIX."thread WHERE object_id = ? AND object_type = 'T'");
                     $stmt->bind_param('s', $parameters["parameters"]['ticket_id']);
                     $stmt->execute();
 
                     $result = $stmt->get_result();
                     $row = $result->fetch_object();
-                    $thread_id = $row->id;
+                    if (!$row) { throw new Exception("Ticket thread does not exist."); }
+                $thread_id = $row->id;
 
                     // Update ticket status
                     $ticketStatusUpdate = 'update '.TABLE_PREFIX.'ticket SET ';
-                    $ticketStatusUpdate .= 'status_id = '.$parameters["parameters"]["status_id"].', ';
+                    $ticketStatusUpdate .= 'status_id = '.Helper::unsignedInteger($parameters["parameters"]["status_id"]).', ';
                     $ticketStatusUpdate .= 'updated = now() WHERE ';       
-                    $ticketStatusUpdate .= 'ticket_id = '.$parameters["parameters"]["ticket_id"].'';
+                    $ticketStatusUpdate .= 'ticket_id = '.Helper::unsignedInteger($parameters["parameters"]["ticket_id"]).'';
 
                     // Insert into event thread
                     $threadEvent = 'insert into '.TABLE_PREFIX.'thread_event (';
@@ -439,18 +446,19 @@ class Ticket
                     $threadEvent .= ''.$thread_id.',';
                     $threadEvent .= '"T",';
                     $threadEvent .= '2,';
-                    $threadEvent .= ''.$parameters["parameters"]["staff_id"].',';
-                    $threadEvent .= ''.$parameters["parameters"]["team_id"].',';                             
-                    $threadEvent .= ''.$parameters["parameters"]["dept_id"].',';
-                    $threadEvent .= ''.$parameters["parameters"]["topic_id"].',';
-                    $threadEvent .= '"'.$parameters["parameters"]["username"].'",';                        
+                    $threadEvent .= ''.Helper::unsignedInteger($parameters["parameters"]["staff_id"]).',';
+                    $threadEvent .= ''.Helper::unsignedInteger($parameters["parameters"]["team_id"]).',';
+                    $threadEvent .= ''.Helper::unsignedInteger($parameters["parameters"]["dept_id"]).',';
+                    $threadEvent .= ''.Helper::unsignedInteger($parameters["parameters"]["topic_id"]).',';
+                    $threadEvent .= '"'.$escaped["username"].'",';
                     $threadEvent .= 'now())';
 
                     // Send query to be executed
                     $this->execQuery($threadEvent);
 
                 // Send query to be executed
-                return $this->execQuery($ticketStatusUpdate);;     
+                $this->execQuery($ticketStatusUpdate);
+                return (int) $parameters["parameters"]["ticket_id"];
         }
 
         private function execQuery($string)
@@ -459,18 +467,7 @@ class Ticket
             $Dbobj = new DBConnection(); 
             $mysqli = $Dbobj->getDBConnect();
 
-            // Run query
-            $insertRecord = $mysqli->query($string);
-
-            if($insertRecord){
-
-                // Get inserted ticket ID
-                $last_ticket_id = Helper::get_last_id("ticket", "ticket_id");
-                return $last_ticket_id;
-                
-            } else {
-                throw new Exception("Something went wrong.");    
-            }
+            $mysqli->query($string);
         }
 
         private function checkExists($field, $value, $table)
