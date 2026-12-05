@@ -613,7 +613,11 @@ Legacy listing. `status` requires `status`, `creationDate` and `lastUpdateDate` 
 <details>
 <summary><strong>[POST] ticket.add</strong></summary>
 
-Legacy creation may omit form entries. For custom fields, use the official endpoint below.
+Use `topics.fields` with the selected `topic_id` to discover the internal
+names of the custom fields. Send those names and values in
+`parameters.fields`. The map itself is optional, but the topic's required
+fields must be supplied. Custom fields require native osTicket integration.
+The response returns the new ticket's internal ID in `data`.
 
 | Field | Type | Required |
 | --- | --- | --- |
@@ -625,6 +629,7 @@ Legacy creation may omit form entries. For custom fields, use the official endpo
 | `dept_id` | integer | Yes |
 | `sla_id` | integer | Yes |
 | `topic_id` | integer | Yes |
+| `fields` | object keyed by internal field name | No |
 
 **Request body**
 
@@ -640,7 +645,10 @@ Legacy creation may omit form entries. For custom fields, use the official endpo
     "status_id": 1,
     "dept_id": 1,
     "sla_id": 1,
-    "topic_id": 10
+    "topic_id": 10,
+    "fields": {
+      "order_number": "ORD-12345"
+    }
   }
 }
 ```
@@ -1348,32 +1356,3 @@ Template variables are returned as stored.
 ```
 
 </details>
-
-### Official ticket creation with custom fields
-
-Use `[POST] /api/tickets.json` with `X-API-Key` and
-`Content-Type: application/json`. Use `topics.fields` to discover the
-internal `name` of each field attached to the selected help topic. For
-example, `order_number` below represents a field configured for topic 10.
-
-**Request body**
-
-```json
-{
-  "name": "Example Customer",
-  "email": "customer@example.com",
-  "subject": "Order issue",
-  "message": "An item is missing.",
-  "topicId": 10,
-  "order_number": "ORD-12345"
-}
-```
-
-**Example response · HTTP 201 Created**
-
-```text
-123456
-```
-
-The response body is the ticket number. The official endpoint also applies
-osTicket's form validation and routing rules.

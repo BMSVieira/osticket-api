@@ -43,14 +43,18 @@ class OSTicketAPI
                 ($parameters !== null && !is_array($parameters))) {
                 throw new InvalidArgumentException('Invalid sort or parameters.');
             }
-            foreach ($parameters ?? [] as $value) {
+            $query = strtolower($body['query']);
+            $method = strtolower($body['condition']);
+            $creatingTicket = $query === 'ticket' && $method === 'add';
+            foreach ($parameters ?? [] as $name => $value) {
+                if ($creatingTicket && $name === 'fields' && is_array($value)) {
+                    continue;
+                }
                 if (!is_scalar($value)) {
                     throw new InvalidArgumentException('Parameter values must be scalar.');
                 }
             }
 
-            $query = strtolower($body['query']);
-            $method = strtolower($body['condition']);
             if (!isset(self::ROUTES[$query])) {
                 return self::encode(['status' => 'Error', 'message' => 'Query not found.']);
             }
@@ -67,9 +71,12 @@ class OSTicketAPI
 
             $class = ucfirst($query);
             $start = microtime(true);
-            $legacyReply = $query === 'ticket' && in_array($method, ['reply', 'close'], true)
+            $legacyTicketWrite = $query === 'ticket' && in_array($method, ['add', 'reply', 'close'], true)
                 && (!defined('OSTICKET_NATIVE') || !OSTICKET_NATIVE);
-            if (!$legacyReply && NativeSupport::handles($query, $method)) {
+            if ($legacyTicketWrite && $creatingTicket && array_key_exists('fields', $parameters ?? [])) {
+                throw new RuntimeException('Custom fields require native osTicket integration.');
+            }
+            if (!$legacyTicketWrite && NativeSupport::handles($query, $method)) {
                 $data = (new NativeSupport($auth->getId()))->run($query, $method, $parameters ?? []);
             } else {
                 require_once __DIR__ . '/classes/class.' . $query . '.php';

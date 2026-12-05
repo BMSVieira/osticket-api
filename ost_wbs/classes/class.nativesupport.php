@@ -3,7 +3,7 @@
 class NativeSupport
 {
     private const WRITES = [
-        'ticket' => ['reply', 'close', 'setstatus', 'assign', 'transfer', 'addnote', 'updatefields', 'addcollaborator', 'link', 'unlink'],
+        'ticket' => ['add', 'reply', 'close', 'setstatus', 'assign', 'transfer', 'addnote', 'updatefields', 'addcollaborator', 'link', 'unlink'],
         'tasks' => ['add', 'setstatus'],
     ];
 
@@ -62,6 +62,7 @@ class NativeSupport
         }
 
         return match ("$resource.$operation") {
+            'ticket.add' => $this->createTicket($parameters),
             'ticket.search' => $this->search($parameters),
             'ticket.detail' => $this->detail($parameters),
             'ticket.events' => $this->events($parameters),
@@ -737,6 +738,88 @@ class NativeSupport
         $this->assertSuccess($valid, $form->errors(), 'Field validation');
         $this->assertSuccess($ticket->updateField($form, $errors), $errors, 'Field update');
         return ['ticket_id' => $ticket->getId(), 'field_id' => $fieldId];
+    }
+
+    private function createTicket(array $parameters)
+    {
+        $fields = $parameters['fields'] ?? [];
+        unset($parameters['fields']);
+        $required = ['title', 'subject', 'user_id', 'priority_id', 'status_id', 'dept_id', 'sla_id', 'topic_id'];
+        Helper::checkRequest(['parameters' => $parameters], $required);
+        if (!is_array($fields) || ($fields && array_is_list($fields))) {
+            throw new InvalidArgumentException('fields must be an object keyed by field name.');
+        }
+
+        $user = User::lookup($this->id($parameters, 'user_id'));
+        if (!$user || !($email = $user->getDefaultEmailAddress())) {
+            throw new InvalidArgumentException('Choose a user with a primary email address.');
+        }
+
+        $topic = Topic::lookup($this->id($parameters, 'topic_id'));
+        if (!$topic || !$topic->isActive()) {
+            throw new InvalidArgumentException('Choose an active help topic.');
+        }
+
+        $dept = Dept::lookup($this->id($parameters, 'dept_id'));
+        $role = $dept && $dept->isActive() ? $this->agent->getRole($dept) : null;
+        if (!$role || !$role->hasPerm(Ticket::PERM_CREATE)) {
+            throw new RuntimeException('This agent cannot create tickets in the selected department.');
+        }
+
+        $title = $this->text($parameters, 'title', true);
+        $subject = $this->text($parameters, 'subject', true);
+        $vars = [
+            'uid' => $user->getId(),
+            'name' => (string) $user->getName(),
+            'email' => (string) $email,
+            'subject' => $subject,
+            'message' => new TextThreadEntryBody($subject),
+            'topicId' => $topic->getId(),
+            'deptId' => $dept->getId(),
+            'statusId' => $this->status($parameters)->getId(),
+            'priorityId' => $this->id($parameters, 'priority_id'),
+            'slaId' => Helper::unsignedInteger($parameters['sla_id']),
+            'source' => 'API',
+        ];
+        $allowed = [];
+        foreach ($topic->getForms() as $form) {
+            foreach ($form->getFields() as $field) {
+                $name = $field->get('name');
+                if ($name && $field->isEnabled() && $field->isVisibleToStaff()
+                    && !in_array($name, ['subject', 'message', 'priority'], true)) {
+                    $allowed[$name] = $field->getId();
+                }
+            }
+        }
+        foreach ($fields as $name => $value) {
+            if (!isset($allowed[$name])) {
+                throw new InvalidArgumentException("Unknown or unavailable ticket field: $name.");
+            }
+            if (!is_scalar($value) && (!is_array($value) || !array_is_list($value)
+                || array_filter($value, 'is_scalar') !== $value)) {
+                throw new InvalidArgumentException("Invalid value for ticket field: $name.");
+            }
+            // Use the form's field ID so custom names cannot override workflow options.
+            $vars[$allowed[$name]] = $value;
+        }
+
+        $errors = [];
+        $this->assertSuccess(db_query('START TRANSACTION'), [], 'Begin ticket creation');
+        try {
+            $ticket = Ticket::create($vars, $errors, 'API', false, false);
+            $this->assertSuccess($ticket, $errors, 'Ticket creation');
+            $entry = $ticket->getThreadEntries(['M'])->order_by('id')->first();
+            $this->assertSuccess($entry, [], 'Create the initial ticket message');
+            if ($entry->getTitle() !== $title) {
+                $entry->title = $title;
+                $this->assertSuccess($entry->save(), [], 'Save the initial message title');
+            }
+            $this->assertSuccess(db_query('COMMIT'), [], 'Commit ticket creation');
+        } catch (Throwable $e) {
+            db_query('ROLLBACK');
+            throw $e;
+        }
+        return $ticket->getId();
     }
 
     private function topicFields(array $parameters)
